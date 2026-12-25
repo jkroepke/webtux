@@ -103,7 +103,7 @@ async function forward(c, net, url, options) {
     }
     c.close();
   } catch (e) {
-    console.warn(`tabernetes: ${url}:`, e);
+    console.warn(`webtux: ${url}:`, e);
     if (started) c.reset();
     else answer(c, 502, "Bad Gateway", `fetch() of the browser failed for ${url}: ${e?.message || e}\n`);
   }

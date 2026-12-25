@@ -1,6 +1,7 @@
-# wasmkernel: Linux compiled to WebAssembly as the kernel of a pod
+# Design: Linux compiled to WebAssembly as the kernel of a pod
 
-The runtime of the pods on a tab node (since 2026-12-25). The kernel is a WebAssembly module
+The runtime of the pods on a tab node of [Tabernetes](https://github.com/jkroepke/tabernetes)
+(since 2026-12-25), where it was the directory `wasmkernel/`. The kernel is a WebAssembly module
 (`arch/wasm`, Linux 7.4, branch `tabernetes/7.4-wasm` of
 [`jkroepke/linux`](https://github.com/jkroepke/linux)), and an emulator is only the CPU of
 user mode: `a64-cpu.wasm` (`cpu/`) runs the arm64 programs of the image and returns to the
@@ -9,10 +10,10 @@ not as emulated instructions.
 
 | | |
 | --- | --- |
-| `cpu/` | the AArch64 CPU in Rust: interpreter and JIT, see its [readme](cpu/README.md) |
+| `cpu/` | the AArch64 CPU in Rust: interpreter and JIT, see [cpu.md](cpu.md) |
 | `host/` | the page side in JavaScript: `kernel.mjs` (boot, stacks, interrupts), `tabfs.mjs` (files), `net.mjs`, `tcpip.mjs` and `http.mjs` (network), `podline.mjs` (the control line of init) |
 | `init/` | PID 1 of a pod, in C |
-| `test/` | tests and benchmarks in Node.js, `test/browser/` with the real page |
+| `test/` | tests and benchmarks in Node.js, `test/browser/` in a browser |
 | `Dockerfile` | puts the released kernel, the CPU and init into `dist/` |
 
 It is our own port. The other ports of Linux to Wasm run programs that were compiled to Wasm;
@@ -101,20 +102,20 @@ in the history of both repositories.
 
 ## Build and run
 
-    mise run wasmkernel              # dist/: the released kernel, the CPU and init (Docker)
-    mise run test-wasmkernel         # all tests in Node.js (test/setup.sh gets what they need)
+    mise run build                   # dist/: the released kernel, the CPU and init (Docker)
+    mise run test                    # all tests in Node.js (test/setup.sh gets what they need)
 
-`wasmkernel/Dockerfile` pins a kernel release of `jkroepke/linux` by its checksum
+The `Dockerfile` pins a kernel release of `jkroepke/linux` by its checksum
 (`tabernetes/README.md` on the branch `tabernetes/7.4-wasm` says how to build one). To
 try another kernel or CPU, put it into `dist/`:
 
-    cp <jkroepke/linux>/vmlinux.wasm wasmkernel/dist/
-    wasmkernel/cpu/build.sh          # dist/a64-cpu.wasm, needs cargo
-    node wasmkernel/test/mkinitramfs.mjs <busybox, static, linux/arm64> /tmp/initramfs.cpio
-    node wasmkernel/host/run.mjs --cpu wasmkernel/dist/a64-cpu.wasm \
-        --vmlinux wasmkernel/dist/vmlinux.wasm --initrd /tmp/initramfs.cpio
-    BUSYBOX=<busybox> node --test wasmkernel/test/k1.test.mjs wasmkernel/test/boot.test.mjs \
-        wasmkernel/test/k3.test.mjs wasmkernel/test/snapshot.test.mjs
+    cp <jkroepke/linux>/vmlinux.wasm dist/
+    cpu/build.sh          # dist/a64-cpu.wasm, needs cargo
+    node test/mkinitramfs.mjs <busybox, static, linux/arm64> /tmp/initramfs.cpio
+    node host/run.mjs --cpu dist/a64-cpu.wasm \
+        --vmlinux dist/vmlinux.wasm --initrd /tmp/initramfs.cpio
+    BUSYBOX=<busybox> node --test test/k1.test.mjs test/boot.test.mjs \
+        test/k3.test.mjs test/snapshot.test.mjs
 
 Node.js 24 or newer (JSPI). `test/init.test.mjs` runs init on the host (exec, attach, stdin,
 ttys, exit codes), `test/net.test.mjs` the TCP/IP of the page without a kernel and
@@ -346,10 +347,10 @@ for a connection into the pod. The link loses nothing, so there is no retransmis
 that the kernel has no memory for stays in the queue of `net.mjs`, and a writer with a lot of
 data waits for `room()`.
 
-    test/pull.sh nginx $IMAGES/nginx                # layers from Docker Hub, no Docker
-    IMAGES=... INIT=dist/init node test/pod-bench.mjs nginx 4
-    IMAGES=... INIT=... node test/app.mjs $IMAGES/nginx --http 80/      # any image
-    IMAGES=... INIT=... node test/net-check.mjs     # the network and its hooks
+    test/pull.sh nginx .build/test/images/nginx     # layers from Docker Hub, no Docker
+    node test/pod-bench.mjs nginx 4
+    node test/app.mjs .build/test/images/nginx --http 80/      # any image
+    node test/net-check.mjs                         # the network and its hooks
     node test/browser/server.mjs &                  # then, with NODE_PATH for playwright:
     node test/browser/run.cjs nginx 5 4 "read=opfs&prewarm=1"
 
@@ -558,6 +559,10 @@ with virtio-net in v86: no large receive).
 
 ## In tabernetes
 
+The files under `web/src` and the tests with the real page (`wasmkernel/test/browser`:
+`page.mjs`, `check.cjs`, `firstpod.cjs`, `tab.cjs`) are in
+[jkroepke/tabernetes](https://github.com/jkroepke/tabernetes).
+
 - `web/src/podvm.js` is the VM for the worker of a pod (`web/src/vmworker.js`): it boots the
   kernel with the console, the line of init, the network card and the `mounts` of tabfs. The
   image pull, exec, port-forward, the cluster network and the probes are above it.
@@ -568,7 +573,7 @@ with virtio-net in v86: no large receive).
 - Without JSPI no pod starts, and its event says which browser it needs
   (`unsupported` in `web/src/vm.js`).
 - `vm.halt()` of `host/kernel.mjs` ends a kernel: no call of the host returns anymore.
-- `test/browser/page.mjs` serves `dist/` with a page and a stand-in of
+- `page.mjs` serves `dist/` with a page and a stand-in of
   the registry mirror (with a cache on disk); `check.cjs [name ...]` runs the list of pod
   features through the real page in headless Chromium, `firstpod.cjs [rounds] [URL ...]`
   measures the first pod of a tab, of several builds in turns. With `FIREFOX=<path of firefox>` both use a stock
@@ -579,7 +584,7 @@ with virtio-net in v86: no large receive).
   were 60 % of a profile), and since the kernel did not return to the host, the worker
   of the pod took no message anymore. With it, `tail /dev/zero` in a pod of 160 MiB is
   killed after ~2 s (exit code 137).
-- The first pod of a tab in the real page (`test/browser/firstpod.cjs`, headless Chromium
+- The first pod of a tab in the real page (`firstpod.cjs`, headless Chromium
   in a noisy sandbox, `kubectl run web --image=nginx` 3 s after the prompt to the first
   HTTP answer, medians of 6 alternating rounds, v86 with its shipped state and kernel JIT
   modules -> the Wasm kernel with tabfs): a fresh visitor (the image is pulled from a local

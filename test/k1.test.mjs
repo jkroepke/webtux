@@ -1,13 +1,13 @@
 // The kernel alone: it boots without a CPU of user mode until it starts /init.
-//   node --test wasmkernel/test/k1.test.mjs      (Node.js 24+; WASMKERNEL_DIST or ../dist)
+//   node --test test/k1.test.mjs      (Node.js 24+; paths.mjs)
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { boot } from "../host/kernel.mjs";
 import { cpio } from "../host/cpio.mjs";
+import { dist } from "./paths.mjs";
 
-const dist = process.env.WASMKERNEL_DIST ?? path.join(import.meta.dirname, "../dist");
 
 test("boots to Run /init", async () => {
   let out = "";

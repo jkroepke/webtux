@@ -14,8 +14,8 @@ import test from "node:test";
 import { boot } from "../host/kernel.mjs";
 import { cpio } from "../host/cpio.mjs";
 import { tarRoot } from "./tarroot.mjs";
+import { dist } from "./paths.mjs";
 
-const dist = process.env.WASMKERNEL_DIST ?? path.join(import.meta.dirname, "../dist");
 const env = process.env;
 const need = (...names) => names.filter((n) => !env[n]).map((n) => n + " is not set").join(", ") || false;
 const noWarnings = "dmesg | grep -E 'WARNING|BUG:|Call Trace|segfault' ; echo warnings=$?";

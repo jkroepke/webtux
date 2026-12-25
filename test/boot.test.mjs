@@ -1,16 +1,16 @@
 // Boots the kernel with a busybox initramfs and checks what a pod needs first: a shell,
 // fork, exec, wait, pipes, /proc. Run with Node.js 24+:
-//   BUSYBOX=<static linux/arm64 busybox> node --test wasmkernel/test/
-// The kernel and the CPU (a64-cpu.wasm) come from wasmkernel/dist (mise run
-// wasmkernel), or WASMKERNEL_DIST.
+//   BUSYBOX=<static linux/arm64 busybox> node --test test/
+// The kernel and the CPU (a64-cpu.wasm) come from dist/ (mise run
+// build), or WEBTUX_DIST (paths.mjs).
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { boot } from "../host/kernel.mjs";
 import { cpio } from "../host/cpio.mjs";
+import { dist } from "./paths.mjs";
 
-const dist = process.env.WASMKERNEL_DIST ?? path.join(import.meta.dirname, "../dist");
 const busybox = process.env.BUSYBOX;
 
 async function run(script, { memory = 128 << 20 } = {}) {

@@ -1,5 +1,5 @@
 // A pod on the wasm kernel, as the tests and the benchmarks start it: the image over tabfs, the
-// init of tabernetes (wasmkernel/init) in the initramfs, and the network.
+// init of webtux (init/init.c) in the initramfs, and the network.
 // No Node.js API in here: it also runs in a worker of a browser (test/browser).
 import { boot } from "../host/kernel.mjs";
 import { net } from "../host/net.mjs";
@@ -29,7 +29,7 @@ export function podFiles(conf) {
  * Boots the kernel to the point where init waits for the pod ("ready"), then starts the pod.
  * @param {object} o
  * @param {object} o.kernel the modules for boot of host/kernel.mjs: {cpu, vmlinux}
- * @param {Uint8Array} o.init the init of tabernetes
+ * @param {Uint8Array} o.init init/init.c, built
  * @param {object} o.tabfs the root file system: {mounts} for host/tabfs.mjs (tabfsRoot)
  * @param {number} [o.memory]
  * @param {(text: string) => void} [o.log] console output

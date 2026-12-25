@@ -9,3 +9,12 @@ trim_trailing_whitespace = true
 
 [*.rs]
 indent_size = 4
+
+[{*.go,go.mod,go.sum}]
+indent_style = tab
+indent_size = tab
+
+# the same file as arch/wasm/include/asm/a64_cpu.h of the kernel
+[cpu/include/a64_cpu.h]
+indent_style = tab
+indent_size = 8

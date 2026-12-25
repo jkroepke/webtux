@@ -32,7 +32,7 @@ function rss() {
     const b = dir ? await chromium.launchPersistentContext(dir) : await chromium.launch();
     const p = await b.newPage();
     if (process.env.VERBOSE) p.on("console", (m) => console.error(v, m.text().slice(0, 400)));
-    await p.goto(`http://localhost:${port}/wasmkernel/test/browser/index.html?wl=${wl}&rounds=${rounds}&${v}`);
+    await p.goto(`http://localhost:${port}/test/browser/index.html?wl=${wl}&rounds=${rounds}&${v}`);
     await p.waitForFunction(() => window.result, null, { timeout: 600000 });
     const r = await p.evaluate(() => window.result);
     if (r.error) { console.error(v, r.error, r.log.join("\n")); await b.close(); continue; }

@@ -1,10 +1,10 @@
 # What the VM of a pod is made of (README.md): the kernel, the CPU of its
 # programs and PID 1.
 #
-#   docker build --output type=local,dest=out wasmkernel
+#   docker build --output type=local,dest=out .
 #
 # writes vmlinux.wasm, a64-cpu.wasm, init and licenses/ to out/ (mise run
-# wasmkernel: to wasmkernel/dist/).
+# build: to dist/).
 ARG PYTHON_IMAGE=mirror.gcr.io/library/python:3.15-alpine
 ARG RUST_IMAGE=mirror.gcr.io/library/rust:1.97-slim
 
@@ -13,7 +13,7 @@ ARG RUST_IMAGE=mirror.gcr.io/library/rust:1.97-slim
 # is the source of the kernel; Renovate updates it with the checksum
 # (renovate.json). To try a kernel without a release, pass its build:
 #
-#   docker build --build-context kernel=<jkroepke/linux>/out/kernel ... wasmkernel
+#   docker build --build-context kernel=<jkroepke/linux>/out/kernel ... .
 FROM --platform=$BUILDPLATFORM ${PYTHON_IMAGE} AS kernel-release
 ADD --checksum=sha256:a6914d7a6bbfabd141543fe586b303eabe51ab1d9f1368f22493888f0c12e7e5 https://github.com/jkroepke/linux/releases/download/v7.4.0-tabernetes-wasm.2/kernel.tar.gz /kernel.tar.gz
 RUN mkdir /out && tar -xzf /kernel.tar.gz -C /out

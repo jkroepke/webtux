@@ -1,6 +1,6 @@
 #!/bin/sh
-# Makes what the tests of wasmkernel/ need: the test programs (linux/arm64) and the images.
-# `mise run test-wasmkernel` calls it, and sources the environment that it writes.
+# Makes what the tests need: the test programs (linux/arm64) and the images.
+# `mise run test` calls it, and sources the environment that it writes.
 #
 #   setup.sh <directory>        writes <directory>/env.sh
 #

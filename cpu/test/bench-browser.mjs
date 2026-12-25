@@ -9,7 +9,7 @@ import { createRequire } from "node:module";
 import { workloads } from "./workloads.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
-const root = path.join(import.meta.dirname, "..");   // wasmkernel/cpu
+const root = path.join(import.meta.dirname, "..");   // cpu/
 const arg = (name, def) => { const i = process.argv.indexOf("--" + name); return i < 0 ? def : process.argv[i + 1]; };
 const med = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
 

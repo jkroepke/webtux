@@ -21,7 +21,7 @@ const SLOT_BASE = 4096;
 // Without modules every program still runs, 10 times slower: say it once.
 let warned = false;
 function warn(e) {
-  if (!warned) console.warn("wasmkernel: a module of the JIT failed:", e);
+  if (!warned) console.warn("webtux: a module of the JIT failed:", e);
   warned = true;
 }
 

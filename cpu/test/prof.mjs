@@ -4,7 +4,7 @@
 // by a module to the interpreter, or in the interpreter (in a page without a module, in one
 // that is half way, in one that has a module). And the blocks that ran most.
 //
-//   node --import ./cpu/test/prof.mjs test/app.mjs <image> ...        (WASMKERNEL_DIST: the prof build)
+//   node --import ./cpu/test/prof.mjs test/app.mjs <image> ...        (WEBTUX_DIST: the prof build)
 //   PROF_TOP=30 lines per list, PROF_BLOCKS=20 blocks, PROF_JSON=file for all of it
 //
 // It hooks WebAssembly.Instance to see the modules of the JIT and prints when the process ends.

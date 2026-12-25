@@ -3,7 +3,7 @@
 // a file. The tests talk the exec protocol of the kubelet
 // (k8s/tabernetes/vmexec.go) to it over TCP.
 //
-//   node --test wasmkernel/test/init.test.mjs
+//   node --test test/init.test.mjs
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, execFileSync } from "node:child_process";
