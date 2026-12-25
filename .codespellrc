@@ -1,0 +1,2 @@
+[codespell]
+skip = *.log,.git,*/package-lock.json,*/Cargo.lock,*/licenses/*
