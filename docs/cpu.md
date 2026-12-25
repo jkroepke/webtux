@@ -715,7 +715,7 @@ Before the steps above (they made AWK, seq, gzip and mem 6-20 % faster on the M4
 table was not measured again): 2026-12-24, a 4-core cloud machine that other builds shared, wall time of the whole
 program (start of the process to exit, compile of the modules included), medians of 5
 alternating fresh processes. Node.js 24; v86 (jkroepke/v86 in its user mode with the
-i386 busybox of `wasmkernel/test`) runs the same command.
+i386 busybox of `test/` in its first version) runs the same command.
 
 | workload | instructions | a64 ms | a64 M/s | v86 ms | interpreter only ms (M/s) | Chromium worker ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

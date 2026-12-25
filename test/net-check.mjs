@@ -7,18 +7,18 @@
 //   arp      a neighbour of the subnet answers ping
 //   connect  the host connects to a port of the pod from another address
 //   down/up  4 MiB from the pod and to the pod (md5 compared), MB/s
-// Environment as pod-bench.mjs (IMAGES, INIT, WASMKERNEL_DIST), image alpine.
+// Environment as pod-bench.mjs (IMAGES, INIT, WEBTUX_DIST), image alpine.
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import assert from "node:assert";
 import { loadImage, tabfsRoot } from "./image.mjs";
+import { dist, images, init } from "./paths.mjs";
 import { startPod, podConfig, podFiles, PATH } from "./pod.mjs";
 
-const env = process.env, here = import.meta.dirname;
-const dist = env.WASMKERNEL_DIST ?? path.join(here, "../dist");
+const env = process.env;
 const kernel = { cpu: fs.readFileSync(path.join(dist, "a64-cpu.wasm")), vmlinux: fs.readFileSync(path.join(dist, "vmlinux.wasm")) };
-const image = loadImage(path.join(env.IMAGES, "alpine"));
+const image = loadImage(path.join(images, "alpine"));
 
 const SIZE = 4 << 20;
 const script = `
@@ -32,7 +32,7 @@ nc -l -p 9002 | md5sum; echo "up=$?"
 echo done`;
 const conf = podConfig({ args: ["/bin/sh", "-c", script], env: [PATH] });
 let out = "";
-const pod = await startPod({ kernel, init: fs.readFileSync(env.INIT), tabfs: tabfsRoot(image, podFiles(conf)), mtu: env.MTU ? Number(env.MTU) : undefined, log: (t) => { out += t; if (env.SHOW) process.stdout.write(t); } });
+const pod = await startPod({ kernel, init: fs.readFileSync(init), tabfs: tabfsRoot(image, podFiles(conf)), mtu: env.MTU ? Number(env.MTU) : undefined, log: (t) => { out += t; if (env.SHOW) process.stdout.write(t); } });
 const a = pod.network, enc = new TextEncoder(), dec = new TextDecoder();
 const seen = { fetch: [], dns: [], claim: [] };
 

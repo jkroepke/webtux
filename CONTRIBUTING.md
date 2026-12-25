@@ -58,6 +58,21 @@ See `git help commit`:
 
 ## Development
 
+### Build and Test
+
+You need [mise](https://mise.jdx.dev/) and Docker. The tests also need
+`aarch64-linux-gnu-gcc` with the static libc (on arm64 the `gcc` of the
+distribution), `curl` and `jq`.
+
+```shell
+mise run build  # the kernel, the CPU and init into dist/
+mise run test   # all tests in Node.js
+mise run lint   # ESLint
+```
+
+Run the tests before you open a pull request. `test/browser/` runs the same
+containers in a browser ([docs/design.md](docs/design.md)).
+
 ### Style
 
 * Write docs and comments in plain English (B2 level): short sentences that

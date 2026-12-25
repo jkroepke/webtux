@@ -80,7 +80,7 @@ static int exec_port = EXEC_PORT;
 // The source of the root file system: / shows up as "overlay" in df and
 // /proc/mounts, like in a container of containerd or Docker.
 #define ROOT_TAG "overlay"
-// The line to the page: the second terminal of the host (wasmkernel/host/podline.mjs)
+// The line to the page: the second terminal of the host (host/podline.mjs)
 #define CONTROL "/dev/hvc1"
 #define DEFAULT_PATH "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
@@ -1454,7 +1454,7 @@ static void ctr_start(int i) {
   report("started %d", i);
 }
 
-// mount_host mounts a file system of the host (wasmkernel/host/tabfs.mjs).
+// mount_host mounts a file system of the host (host/tabfs.mjs).
 static int mount_host(const char *path, const char *options) {
   mkdir_p(path);
   if (mount(ROOT_TAG, path, "tabfs", 0, options) < 0) return fail("mount %s (%s): %s", path, options, errtext(errno));

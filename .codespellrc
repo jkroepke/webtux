@@ -1,2 +1,3 @@
 [codespell]
-skip = *.log,.git,*/package-lock.json,*/Cargo.lock,*/licenses/*
+skip = *.log,.git,*/package-lock.json,*/Cargo.lock,*/go.mod,*/go.sum,*/licenses/*
+ignore-words-list = ans,te,copyin,nd,sme,statics

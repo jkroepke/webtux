@@ -27,7 +27,7 @@ const [wl, rounds, query, out] = process.argv.slice(2);
     await send("Runtime.runIfWaitingForDebugger");
   });
   await cdp.send("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: true, flatten: false });
-  await p.goto(`http://localhost:${process.env.PORT || 8078}/wasmkernel/test/browser/index.html?wl=${wl}&rounds=${rounds}&${query}`);
+  await p.goto(`http://localhost:${process.env.PORT || 8078}/test/browser/index.html?wl=${wl}&rounds=${rounds}&${query}`);
   await p.waitForFunction(() => window.result, null, { timeout: 600000 });
   const r = await p.evaluate(() => window.result);
   if (r.error) console.error(r.error);

@@ -9,7 +9,7 @@
 // find), cpu (shell loop, gzip, sha256), tiny (echo).
 //
 // IMAGES   directory with the images of test/pull.sh (nginx, nginx-alpine, alpine)
-// INIT     the init of tabernetes; WASMKERNEL_DIST as in bench.mjs
+// INIT, WEBTUX_DIST: another build (paths.mjs)
 // READ     sync (default: pread into the pages, like an OPFS sync access handle), memory, async
 // PREWARM  1: boot a VM and run the "warm" command of init before round 0, as a tab does at
 //          its prompt; round 0 is then the first pod of a tab
@@ -19,17 +19,17 @@
 import fs from "node:fs";
 import path from "node:path";
 import { loadImage, tabfsRoot } from "./image.mjs";
+import { dist, images, init as initFile } from "./paths.mjs";
 import { startPod, podConfig, podFiles } from "./pod.mjs";
 import { workloads } from "./workloads.mjs";
 
-const env = process.env, here = import.meta.dirname;
-const dist = env.WASMKERNEL_DIST ?? path.join(here, "../dist");
+const env = process.env;
 const [workload = "nginx", rounds = "3"] = process.argv.slice(2);
 
 const [imageName, wl] = workloads[workload];
 
-const image = loadImage(path.join(env.IMAGES, imageName), { read: env.READ });
-const init = fs.readFileSync(env.INIT);
+const image = loadImage(path.join(images, imageName), { read: env.READ });
+const init = fs.readFileSync(initFile);
 const conf = podConfig(wl);
 
 // CPU time of the main thread and of the process (Linux)

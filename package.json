@@ -1,0 +1,15 @@
+{
+  "name": "webtux",
+  "private": true,
+  "type": "module",
+  "description": "Linux compiled to WebAssembly: runs unmodified linux/arm64 container images in a browser tab",
+  "license": "MIT",
+  "scripts": {
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.1"
+  }
+}

@@ -1,28 +1,27 @@
 // The root file system of a pod (tabfs, host/tabfs.mjs), checked from inside by user/fstest.c.
 // Its tree of the image must be the one that tree.mjs merges from the layers. Skipped without its files:
 //   FSTEST   zig cc -target aarch64-linux-musl -static -O2 user/fstest.c
-//   INIT     the init of tabernetes
-//   IMAGES   directory with the images of test/pull.sh (nginx)
+//   IMAGES   directory with the images of test/pull.sh (nginx), see paths.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { Tree } from "./tree.mjs";
 import { loadImage, tabfsRoot } from "./image.mjs";
+import { dist, images, init } from "./paths.mjs";
 import { startPod, podConfig, podFiles, PATH } from "./pod.mjs";
 
 const env = process.env;
-const dist = env.WASMKERNEL_DIST ?? path.join(import.meta.dirname, "../dist");
-const skip = ["FSTEST", "INIT", "IMAGES"].filter((n) => !env[n]).map((n) => n + " is not set").join(", ") || false;
+const skip = env.FSTEST ? false : "FSTEST is not set";
 
 const DIRS = ["/etc", "/usr/lib", "/usr/sbin", "/var"];
 
 async function run(read) {
   const kernel = { cpu: await WebAssembly.compile(fs.readFileSync(path.join(dist, "a64-cpu.wasm"))), vmlinux: await WebAssembly.compile(fs.readFileSync(path.join(dist, "vmlinux.wasm"))) };
-  const image = loadImage(path.join(env.IMAGES, "nginx"), { read });
+  const image = loadImage(path.join(images, "nginx"), { read });
   const conf = podConfig({ args: ["/fstest.bin/init", ...DIRS], env: [PATH] });
   const files = podFiles(conf);
-  const pod = await startPod({ kernel, init: fs.readFileSync(env.INIT), memory: 192 << 20, cmdline: "console=hvc0 loglevel=4",
+  const pod = await startPod({ kernel, init: fs.readFileSync(init), memory: 192 << 20, cmdline: "console=hvc0 loglevel=4",
     tabfs: tabfsRoot(image, { ...files, "fstest.bin/init": fs.readFileSync(env.FSTEST) }, 8 * 2 ** 30) });
   await pod.go();
   const exit = await pod.wait("exit", (l) => l.startsWith("exit 0 ") || l.startsWith("halt "), 110000);
@@ -34,7 +33,7 @@ async function run(read) {
 // what visit() of fstest.c computes, over the tree that tree.mjs makes: the sum of an FNV
 // hash of every entry (path, mode, owner, time, link target, data)
 async function reference(files) {
-  const image = loadImage(path.join(env.IMAGES, "nginx"), {}), tree = new Tree(), enc = new TextEncoder();
+  const image = loadImage(path.join(images, "nginx"), {}), tree = new Tree(), enc = new TextEncoder();
   for (const [id, entries] of image.indexes) { tree.addLayer(id, entries); tree.layer++; }
   for (const [p, data] of Object.entries(files)) tree.set(p, { uid: 0, gid: 0, mtime: 0, mode: 0o100644, size: enc.encode(data).length, data: enc.encode(data) });
   let hi, lo, sum = 0n, n = 0;
@@ -85,7 +84,7 @@ for (const read of ["sync", "async"]) {
 test("tabfs: whiteouts, hard links, the tree of a volume", { skip, timeout: 120000 }, async () => {
   const { layerIndex, filesIndex } = await import("../host/tabfs.mjs");
   const kernel = { cpu: await WebAssembly.compile(fs.readFileSync(path.join(dist, "a64-cpu.wasm"))), vmlinux: await WebAssembly.compile(fs.readFileSync(path.join(dist, "vmlinux.wasm"))) };
-  const image = loadImage(path.join(env.IMAGES, "nginx"), {});
+  const image = loadImage(path.join(images, "nginx"), {});
   const data = new TextEncoder().encode("original\n");
   const lower = [["wh/", "5", 0o755, 0, 0, 1, 0, 0, ""], ["hl1/", "5", 0o755, 0, 0, 1, 0, 0, ""], ["hl2/", "5", 0o755, 0, 0, 1, 0, 0, ""],
     ["hl1/a", "0", 0o644, 0, 0, 1, data.length, 0, ""], ["hl2/b", "1", 0o644, 0, 0, 1, 0, 0, "hl1/a"]];
@@ -113,7 +112,7 @@ test("tabfs: whiteouts, hard links, the tree of a volume", { skip, timeout: 1200
   const keep = new Uint8Array(10000).fill(113);
   root.mounts.push([filesIndex({ "": { mode: 0o040770, uid: 5, gid: 6 }, old: { mode: 0o100644, data: "o" }, x: { mode: 0o100600, uid: 3, data: "xx" }, keep: { mode: 0o100644, data: keep } })]);
   const exported = [];
-  const pod = await startPod({ kernel, init: fs.readFileSync(env.INIT), memory: 192 << 20, cmdline: "console=hvc0 loglevel=4",
+  const pod = await startPod({ kernel, init: fs.readFileSync(init), memory: 192 << 20, cmdline: "console=hvc0 loglevel=4",
     tabfs: { ...root, // the data is read at once: a file that is deleted later takes its pages along
       onExport: (id, entries) => exported.push({ id, entries, changed: new Set(pod.tabfs.changed), data: new Map(entries.filter((e) => (e.mode & 0o170000) === 0o100000).map((e) => [e.path, pod.tabfs.file(e)])) }) } });
   await pod.go();

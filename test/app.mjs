@@ -5,14 +5,14 @@
 //   app.mjs <directory of pull.sh> [--mem MiB] [--http port[/path]] [--until regex] [--env K=V] [--user u]
 //           [--file path=host file] [--time s] [command args ...]     (default: entrypoint and cmd)
 //
-// WASMKERNEL_DIST, INIT as in pod-bench.mjs; JIT=0, JIT_THRESHOLD; PROF=x.cpuprofile
+// WEBTUX_DIST, INIT (paths.mjs); JIT=0, JIT_THRESHOLD; PROF=x.cpuprofile
 import fs from "node:fs";
 import path from "node:path";
 import { loadImage, tabfsRoot } from "./image.mjs";
+import { dist, init } from "./paths.mjs";
 import { startPod, podConfig, podFiles, PATH } from "./pod.mjs";
 
-const env = process.env, here = import.meta.dirname;
-const dist = env.WASMKERNEL_DIST ?? path.join(here, "../dist");
+const env = process.env;
 const args = process.argv.slice(2), dir = args.shift();
 const o = { mem: 512, env: [], file: [], time: 120 };
 while (args[0]?.startsWith("--")) {
@@ -41,7 +41,7 @@ if (env.PROF) {
   await profiler.post("Profiler.setSamplingInterval", { interval: 500 });
   await profiler.post("Profiler.start");
 }
-const pod = await startPod({ kernel, init: fs.readFileSync(env.INIT), tabfs: root, memory: Number(o.mem) << 20, cmdline: env.CMDLINE });
+const pod = await startPod({ kernel, init: fs.readFileSync(init), tabfs: root, memory: Number(o.mem) << 20, cmdline: env.CMDLINE });
 const t0 = performance.now();
 let main0 = 0;
 try { main0 = Number(fs.readFileSync(`/proc/self/task/${process.pid}/schedstat`, "utf8").split(" ")[0]) / 1e9; } catch {}

@@ -8,8 +8,8 @@ import path from "node:path";
 import test from "node:test";
 import { boot } from "../host/kernel.mjs";
 import { cpio } from "../host/cpio.mjs";
+import { dist } from "./paths.mjs";
 
-const dist = process.env.WASMKERNEL_DIST ?? path.join(import.meta.dirname, "../dist");
 const { BUSYBOX, SNAP } = process.env;
 
 const AFTER = `echo resumed; date +%Y; cat /proc/sys/kernel/random/uuid

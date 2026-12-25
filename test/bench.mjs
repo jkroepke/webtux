@@ -5,7 +5,7 @@
 //   bench.mjs [rounds] [dist ...]   alternating rounds in new processes, prints medians
 //   bench.mjs one <dist>            one run, prints JSON
 //
-// dist: a directory with vmlinux.wasm and a64-cpu.wasm (default WASMKERNEL_DIST or ../dist);
+// dist: a directory with vmlinux.wasm and a64-cpu.wasm (default: paths.mjs);
 // several are compared.
 //
 // BUSYBOX          static linux/arm64 busybox
@@ -16,6 +16,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { cpio } from "../host/cpio.mjs";
+import { dist } from "./paths.mjs";
 
 const here = import.meta.dirname;
 const env = process.env;
@@ -82,9 +83,9 @@ function marks(t0) {
   return { times, out, byte, done };
 }
 
-async function run(dist) {
+async function run(dir) {
   const { boot } = await import("../host/kernel.mjs");
-  const read = (f) => fs.readFileSync(path.join(dist, f));
+  const read = (f) => fs.readFileSync(path.join(dir, f));
   const initrd = initramfs(), files = { cpu: read("a64-cpu.wasm"), vmlinux: read("vmlinux.wasm") };
   const m = marks(performance.now());
   const vm = await boot({ ...files, initrd, memory: MEMORY, cmdline: "console=hvc0 quiet", write: (bytes) => bytes.forEach(m.byte) });
@@ -101,7 +102,7 @@ if (process.argv[2] === "one") {
 }
 
 const rounds = Number(process.argv[2] ?? 5);
-const use = process.argv.length > 3 ? process.argv.slice(3) : [env.WASMKERNEL_DIST ?? path.join(here, "../dist")];
+const use = process.argv.length > 3 ? process.argv.slice(3) : [dist];
 const all = Object.fromEntries(use.map((s) => [s, []]));
 for (let i = 0; i < rounds; i++) {
   for (const side of use) {

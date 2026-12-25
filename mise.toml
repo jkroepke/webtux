@@ -1,0 +1,38 @@
+# webtux: Linux compiled to WebAssembly, for container images in a browser tab.
+#
+#   mise run build  build the kernel, the CPU and init into dist/ (needs docker)
+#   mise run test   run the tests in Node.js
+#   mise run lint   run ESLint
+
+[tools]
+go = "1.27.5"
+node = "26.15.1"
+
+[tasks.build]
+description = "Build the kernel, the CPU and init into dist/"
+run = '''
+# docker builds it (Dockerfile) only when its sources changed.
+out=dist
+sum="$(find Dockerfile .dockerignore cpu/Cargo.* cpu/.cargo cpu/src init -type f | LC_ALL=C sort | xargs shasum -a 256 | shasum -a 256 | cut -d" " -f1)"
+if [ "$(cat "$out/.sum" 2>/dev/null)" != "$sum" ]; then
+  rm -rf "$out"
+  docker build --output "type=local,dest=$out" .
+  echo "$sum" > "$out/.sum"
+fi
+'''
+
+[tasks.test]
+description = "Test the kernel, the CPU, init and the devices in Node.js"
+depends = ["build"]
+run = '''
+test/setup.sh .build/test
+. .build/test/env.sh
+node --test test/*.test.mjs cpu/test/*.test.mjs
+'''
+
+[tasks.lint]
+description = "ESLint for all JavaScript"
+run = '''
+if [ ! -x node_modules/.bin/eslint ]; then npm ci --no-audit --no-fund; fi
+npm run lint
+'''
