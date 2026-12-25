@@ -6,7 +6,7 @@ in a browser tab.
 The code is still on its way here. It is developed as the pod runtime of
 [Tabernetes](https://github.com/jkroepke/tabernetes) in
 [jkroepke/tabernetes#71](https://github.com/jkroepke/tabernetes/pull/71). The
-source of the kernel is in [jkroepke/linux](https://github.com/jkroepke/linux).
+kernel has [a repository of its own](https://github.com/jkroepke/linux).
 
 ## Contributing
 
